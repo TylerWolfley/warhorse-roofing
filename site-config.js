@@ -2,7 +2,7 @@
 window.warhorse = {
   phone: "(307) 438-3678",
   email: "wade.lebeau@warhorse-roofing.com",
-  serviceArea: "all of Wyoming, with projects outside the state",
+  serviceArea: "Wyoming, Idaho, Montana, Utah, New Mexico, and Louisiana",
   // Set only to a verified assessment form owned by War Horse.
   assessmentEndpoint: "",
   // Paths for project photos are relative to the homepage.

@@ -3,7 +3,7 @@
 .quote-heading { margin-bottom: clamp(1.55rem, 3vw, 2.2rem); }
 .quote-heading h1 { font-size: clamp(3.1rem, 7.1vw, 6.4rem); line-height: .98; letter-spacing: -.025em; margin: 0; }
 .quote-heading p { max-width: 46ch; color: #53554e; font-size: clamp(1.03rem, 1.8vw, 1.17rem); line-height: 1.45; margin: .88rem 0 0; }
-.quote-sheet { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15rem, .8fr); align-items: start; gap: clamp(2.1rem, 6vw, 6rem); }
+.quote-sheet { display: grid; grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.65fr); align-items: start; gap: clamp(2.1rem, 6vw, 6rem); }
 .quote-fields { display: grid; gap: 1.05rem; min-width: 0; }
 .quote-field { min-width: 0; display: grid; align-content: start; gap: .38rem; }
 .quote-field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }

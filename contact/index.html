@@ -28,7 +28,7 @@
   <link rel="preload" href="../assets/fonts/barlow-condensed-semibold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="../styles.css?v=roofing-resources">
   <link rel="stylesheet" href="../assets/editorial.css?v=roofing-pages">
-  <link rel="stylesheet" href="../contact.css">
+  <link rel="stylesheet" href="../contact.css?v=contact-options">
   <script src="../site-config.js?v=contact-3678" defer></script>
   <script src="../site.js" defer></script>
   <script src="../estimate.js" defer></script>
@@ -58,9 +58,15 @@
         <p>For a roofing quote, call our crew or tell us where the building is and what needs attention.</p>
       </header>
       <div class="quote-sheet">
+        <aside class="quote-support" aria-label="Other ways to reach us">
+          <h2>Call us</h2>
+          <a class="quote-number" href="tel:+13074383678">(307) 438-3678</a>
+          <a id="company-email" href="mailto:wade.lebeau@warhorse-roofing.com">Email us</a>
+          <div class="contact-area" id="service-area"><h2>Service area</h2><p>We serve all of Wyoming. If your building is out of state, call with the town and the work you have in mind. For rural sites, start with the nearest town. If the last turn is “just past the cattle guard,” that helps too.</p></div>
+        </aside>
         <form id="estimate-request" class="quote-fields" method="post" action="mailto:wade.lebeau@warhorse-roofing.com?subject=Commercial%20roofing%20quote" enctype="text/plain" accept-charset="UTF-8" aria-labelledby="details-title">
           <div class="quote-field">
-            <label for="estimate-location">Building address or town</label>
+            <label for="estimate-location">Building location (town and state)</label>
             <input id="estimate-location" name="location" autocomplete="off" maxlength="180" required>
           </div>
           <div class="quote-field">
@@ -89,12 +95,6 @@
           <a id="quote-email-fallback" href="mailto:wade.lebeau@warhorse-roofing.com" hidden>Open this draft in email</a>
           <textarea readonly id="copy-fallback" rows="5" aria-label="Request to copy" hidden></textarea>
         </form>
-        <aside class="quote-support" aria-label="Other ways to reach us">
-          <h2>Call us</h2>
-          <a class="quote-number" href="tel:+13074383678">(307) 438-3678</a>
-          <a id="company-email" href="mailto:wade.lebeau@warhorse-roofing.com">Email us</a>
-          <div class="contact-area" id="service-area"><h2>Service area</h2><p>We’re based in Fremont County and serve commercial properties across Wyoming. For rural sites, start with the nearest town. If the last turn is “just past the cattle guard,” that helps too.</p></div>
-        </aside>
       </div>
       <section id="site-visit" class="quote-visit">
         <h2>Before we visit</h2>
@@ -108,7 +108,7 @@
       <div class="footer-brand">
         <a class="footer-name" href="../">Warhorse Roofing</a>
         <p>Fremont County, WY</p>
-        <a class="footer-area" href="../contact/#service-area">Statewide coverage</a>
+        <a class="footer-area" href="../contact/#service-area">Service area</a>
       </div>
       <nav class="footer-directory" aria-label="Roofing resources">
         <div>

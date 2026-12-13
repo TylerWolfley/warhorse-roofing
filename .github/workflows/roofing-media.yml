@@ -1,0 +1,49 @@
+name: Prepare responsive roofing media
+on:
+  push:
+    branches: [build/warhorse-responsive-media]
+    paths: [.github/workflows/roofing-media.yml]
+permissions:
+  contents: write
+jobs:
+  media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WebP and WOFF2 tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends webp woff2
+      - name: Create display variants from project originals
+        working-directory: dist/assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          convert_photo() {
+            local name="$1"
+            shift
+            for width in "$@"; do
+              cwebp -quiet -m 6 -q 81 -resize "$width" 0 "$name.webp" -o "$name-$width.webp"
+              webpinfo -quiet "$name-$width.webp"
+            done
+          }
+          convert_photo riverton-roof-coating 480 800 1120
+          convert_photo riverton-after-overview 1120
+          convert_photo ten-sleep-metal-roof 640 900
+          convert_photo roof-preparation-detail 540 800
+          convert_photo crew-coating-edge 520 850
+          convert_photo field/jackson-perimeter 1000
+          convert_photo field/jackson-wash 1000
+          convert_photo field/jackson-vents 480 1000
+          convert_photo field/spray-pass 1000
+          convert_photo field/jackson-crew-at-work 1000
+          woff2_compress fonts/barlow-condensed-semibold.ttf
+          woff2_compress fonts/instrument-serif-italic.ttf
+      - name: Save assets to the build branch
+        run: |
+          git add -- dist/assets/'*.webp' dist/assets/fonts/'*.woff2'
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Encode responsive WebP images and original WOFF2 typography'
+          git push origin HEAD:refs/heads/build/warhorse-responsive-media

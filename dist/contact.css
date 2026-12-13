@@ -40,3 +40,7 @@
   .quote-visit { gap: .65rem; }
 }
 @media (max-width: 520px) { .quote-field-pair { grid-template-columns: minmax(0, 1fr); } }
+
+.quote-field #contact-error { color: #8a1a2f; font-weight: 650; }
+.quote-field input[aria-invalid="true"] { border-color: #8a1a2f; }
+#copy-fallback { margin-top: .7rem; }

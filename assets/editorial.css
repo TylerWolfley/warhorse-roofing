@@ -53,22 +53,40 @@
 .photo-tab { position:absolute; left:.9rem; top:.9rem; padding:.27rem .62rem; background:#282c27ef; color:#fff; }
 .photo-spread figcaption,.crew-story figcaption { margin-top:.65rem; font-size:.9rem; }
 .owner-guide,.clinic-index { color:var(--paper); background:#262a25; }
-.guide-grid { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(2rem,9vw,10rem); padding-block:clamp(3.2rem,5.6vw,6rem); }
+.guide-grid { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:1.8rem clamp(2rem,9vw,10rem); padding-block:clamp(3.2rem,5.6vw,6rem); }
+.system-index { grid-column:2; grid-row:1 / 3; }
 .owner-guide .folio-label,.clinic-index .folio-label { color:#e8acb5; }
 .owner-guide p:not(.folio-label),.clinic-index p:not(.folio-label) { color:#d5d9d0; }
-.guide-grid>div:first-child>p:not(.folio-label) { margin-top:1.2rem; max-width:40ch; }
+.home-warranty h3 { color:#f0b0bb; font:700 .8rem/1.5 "DM Sans",Arial,sans-serif; letter-spacing:.09em; text-transform:uppercase; }
+.home-warranty p { margin-top:.45rem; max-width:39ch; font-size:clamp(1rem,1.3vw,1.2rem); }
+.home-warranty strong { color:white; white-space:nowrap; }
+.owner-guide a:focus-visible,.roof-visit a:focus-visible { outline-color:white; }
 .inverse-link { color:white; text-decoration-color:#d78894; margin-top:.55rem; }
 .inverse-link:hover { color:#fff; }
 .system-index a { display:block; text-decoration:none; border-top:1px solid #71786a; padding-block:1.15rem; }
 .system-index h3 { color:#fafbf6; font-size:clamp(2rem,3vw,3.3rem); }
 .system-index a:hover h3 { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.1em; }
 .system-index p { margin-top:.25rem; max-width:46ch; }
-.system-index .warranty-jump { color:white; min-height:44px; font-size:.94rem; text-decoration:underline; text-underline-offset:.3em; }
+.system-index a:last-child { border-bottom:1px solid #71786a; }
 .home-jackson,.portfolio-feature { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; }
 .home-jackson { gap:clamp(2rem,7vw,7rem); padding-block:clamp(3rem,6vw,6.4rem); }
 .jackson-photo { display:block; }
 .jackson-photo img { width:100%; height:clamp(22rem,32vw,35rem); object-fit:cover; object-position:50% 45%; }
 .jackson-note>p:not(.folio-label),.portfolio-copy>p:not(.folio-label) { margin-top:1.15rem; max-width:39ch; }
+.roof-visit { display:grid; grid-template-columns:1fr 1fr; background:#702030; color:var(--paper); }
+.visit-photo { grid-column:2; grid-row:1; position:relative; }
+.visit-photo a { position:absolute; inset:0; cursor:zoom-in; }
+.visit-photo a:focus-visible { outline-offset:-5px; }
+.visit-photo img { width:100%; height:100%; object-fit:cover; object-position:57% 22%; }
+.visit-photo figcaption { position:absolute; bottom:1.25rem; right:clamp(1rem,4vw,4rem); background:#222822e8; color:white; padding:.45rem .75rem; font-weight:600; pointer-events:none; }
+.visit-copy { grid-column:1; grid-row:1; align-self:center; width:min(92%,44rem); margin-left:auto; padding-block:clamp(3rem,5vw,5rem); padding-right:clamp(1.5rem,4vw,5rem); }
+.visit-copy h2 { font-size:clamp(2.9rem,5vw,5.6rem); line-height:.95; letter-spacing:-.025em; }
+.visit-copy em { display:block; }
+.visit-copy p { color:var(--paper); max-width:42ch; margin:1.25rem 0 1.5rem; font-size:clamp(1rem,1.3vw,1.2rem); }
+.visit-copy .btn { background:var(--paper); border-color:var(--paper); color:#702030; }
+.visit-copy .btn:hover { background:#f5dce0; border-color:#f5dce0; }
+.visit-call { display:inline-flex; align-items:center; min-height:44px; font-weight:650; text-underline-offset:.3em; }
+.visit-call:hover { color:white; text-decoration-thickness:2px; }
 .company-line { background:var(--pale); border-top:1px solid var(--line); }
 .company-line>.wrap { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding-block:clamp(2.25rem,4.5vw,4.5rem); }
 .company-line h2 { font-size:clamp(2.15rem,3.2vw,3.5rem); }
@@ -135,7 +153,13 @@
   .spread-intro,.index-mast,.clinic-index>.wrap,.guide-grid,.home-jackson,.company-opening,.portfolio-feature,.jackson-detail { grid-template-columns:1fr; gap:1.45rem; }
   .spread-intro { align-items:start; }
   .photo-spread { grid-template-columns:1fr; gap:1.3rem; }
-  .guide-grid { gap:1.8rem; }
+  .guide-grid { gap:1.5rem; }
+  .system-index { grid-area:auto; }
+  .roof-visit { grid-template-columns:1fr; }
+  .visit-photo,.visit-copy { grid-area:auto; }
+  .visit-photo { aspect-ratio:2; }
+  .visit-photo figcaption { bottom:.8rem; font-size:.8rem; }
+  .visit-copy { width:min(calc(100% - 2rem),92%); margin-inline:auto; padding:2rem 0 2.4rem; }
   .jackson-photo img { height:auto; aspect-ratio:1.32; }
   .company-line>.wrap { display:grid; justify-items:start; gap:.65rem; }
   .index-stories,.jackson-report-pair { grid-template-columns:1fr; gap:2rem; }

@@ -1,56 +1,113 @@
-name: Compare Warhorse homepage downloads
+name: Verify Warhorse release
 on:
   push:
     branches: [build/warhorse-responsive-media]
 permissions:
   contents: read
 jobs:
-  comparison:
+  checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 9
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 44ee9c655fb677d5456ca812a3a728fb7f7bd432
-          path: baseline
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Compare alternating cold loads with the same mobile Lighthouse runner
+      - name: Check release files and prepare Chrome tests
         run: |
-          python3 -m http.server 8141 -d dist --bind 127.0.0.1 > /tmp/current.log 2>&1 &
+          node tools/check.mjs
+          npm install --prefix "$RUNNER_TEMP/perf" --ignore-scripts --no-audit --no-fund lighthouse@13 puppeteer-core@24
+      - name: Check layout, mobile menu, full photos and quote controls locally
+        run: |
+          python3 -m http.server 8141 -d dist --bind 127.0.0.1 >/tmp/current.log 2>&1 &
           current=$!
-          python3 -m http.server 8142 -d baseline --bind 127.0.0.1 > /tmp/old.log 2>&1 &
-          old=$!
-          trap 'kill $current $old' EXIT
-          npm install --prefix "$RUNNER_TEMP/perf" --no-audit --no-fund --ignore-scripts lighthouse@13
+          trap 'kill $current' EXIT
+          cd "$RUNNER_TEMP/perf"
+          node --input-type=module <<'JS'
+          import puppeteer from "puppeteer-core";
+          import assert from "node:assert/strict";
+          const browser=await puppeteer.launch({channel:"chrome",headless:true});
+          try {
+            const page=await browser.newPage();
+            const errors=[];
+            page.on("pageerror", e=>errors.push(e.message));
+            for(const path of ["","services/","about/","contact/"]){
+              await page.goto("http://127.0.0.1:8141/"+path,{waitUntil:"load"});
+              for(const width of [320,375,390,430,768,840,841,1024,1440]){
+                await page.setViewport({width,height:844,deviceScaleFactor:1});
+                const overflow=await page.evaluate(async()=>{
+                  await document.fonts.ready;
+                  return document.documentElement.scrollWidth-innerWidth;
+                });
+                if(overflow>1) errors.push("Overflow /"+path+" "+width+" "+overflow+"px");
+              }
+              await page.setViewport({width:390,height:844});
+              await page.click("#menu-toggle");
+              assert(await page.evaluate(()=>document.activeElement.closest("#primary-nav")!==null));
+              await page.keyboard.press('Escape');
+              assert(await page.evaluate(()=>document.activeElement.id==="menu-toggle" && !document.querySelector("#primary-nav").classList.contains("open")));
+              if(!path){
+                await page.click(".photo-spread [data-view-photo]");
+                await page.waitForSelector("dialog[open]");
+                const one=await page.$eval("dialog img", el=>el.src);
+                await page.keyboard.press("ArrowRight");
+                assert.notEqual(await page.$eval("dialog img",el=>el.src),one);
+                await page.keyboard.press("Escape");
+                await page.waitForFunction(()=>!document.querySelector("dialog").open && document.activeElement.matches("[data-view-photo]"));
+              }
+              if(path==="contact/"){
+                for(const [id,v] of Object.entries({location:"Test, WY",name:"Test",concern:"Example",contact:"bad"}))await page.type("#estimate-"+id,v);
+                await page.click("#copy-request");
+                assert(await page.$eval("#estimate-contact", el=>!el.validity.valid));
+                await page.$eval("#estimate-contact",el=>el.value="");
+                await page.type("#estimate-contact","test@example.com");
+                await page.click("#copy-request");
+                await page.waitForFunction(()=>document.querySelector("#estimate-status").textContent.toLowerCase().includes("cop"));
+                assert(await page.$eval("#estimate-contact",el=>el.validity.valid));
+              }
+              console.log("TESTED /"+path,"nine widths, mobile keyboard navigation");
+            }
+            console.log("BROWSER",JSON.stringify(errors));
+            assert.deepEqual(errors,[]);
+          } finally {await browser.close()}
+          JS
+      - name: Verify live files against the release
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync,readdirSync} from "node:fs";
+          const files=readdirSync("dist",{recursive:true,withFileTypes:true}).filter(d=>d.isFile()&&!["CNAME",".nojekyll"].includes(d.name)).map(d=>(d.parentPath+"/"+d.name).replace(/^dist\//,""));
+          const check=async(file,attempt=0)=>{
+            const url=new URL(file.replace(/index\.html$/,""),"https://warhorse-roofing.com/");
+            url.searchParams.set("v", "68521437c-"+attempt);
+            const r=await fetch(url,{signal:AbortSignal.timeout(20000)});
+            const matches=r.ok && Buffer.from(await r.arrayBuffer()).equals(readFileSync("dist/"+file));
+            console.log("PUBLISHED",url.pathname,r.status,matches);
+            return matches;
+          };
+          let pending=files;
+          for(let attempt=0;attempt<9 && pending.length;attempt++){
+            if(attempt) await new Promise(done=>setTimeout(done,15000));
+            const retry=[];
+            for(let i=0;i<pending.length;i+=4){
+              const group=pending.slice(i,i+4);
+              const results=await Promise.all(group.map(f=>check(f,attempt).catch(()=>false)));
+              retry.push(...group.filter((f,i)=>!results[i]));
+            }
+            pending=retry;
+          }
+          console.log("VERIFIED",files.length-pending.length,"out of",files.length,"exceptions",pending);
+          if(pending.length)process.exitCode=1;
+          JS
+      - name: Check the four public pages with mobile Lighthouse
+        if: always()
+        run: |
           function check_page {
             "$RUNNER_TEMP/perf/node_modules/.bin/lighthouse" "$1" --quiet --chrome-flags="--headless --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=/tmp/report.json
             node -e 'let r=require("/tmp/report.json"),a=r.audits; console.log("RESULT",r.finalDisplayedUrl,Object.values(r.categories).map(c=>[c.title,c.score]).flat().join(" "),["largest-contentful-paint","total-blocking-time","cumulative-layout-shift","total-byte-weight"].map(k=>[k,a[k].numericValue]).flat().join(" "));console.log("ISSUE",JSON.stringify(a["label-content-name-mismatch"]?.details?.items||[]).slice(0,750));console.log("SCRIPTS",JSON.stringify(a["long-tasks"]?.details?.items||[]).slice(0,600));'
           }
-          for port in 8142 8141 8142 8141 8142 8141; do
-            check_page "http://127.0.0.1:$port/"
+          for route in "" "services/" "about/" "contact/"; do
+            check_page "https://warhorse-roofing.com/$route"
           done
-          check_page http://127.0.0.1:8141/services/
-      - name: Check whether the production site serves this release
-        run: |
-          node --input-type=module <<'JS'
-          import {readFileSync} from "node:fs";
-          const check=async path=>{
-            const url=new URL(path,'https://warhorse-roofing.com/');
-            url.searchParams.set("v", "9da35e9ba");
-            const r=await fetch(url,{signal:AbortSignal.timeout(20000)});
-            const matches=Buffer.from(await r.arrayBuffer()).equals(readFileSync('dist/'+path+(path===''||path.endsWith('/')?'index.html':'')));
-            console.log("PUBLISHED",url.pathname,r.status,matches);
-            return matches;
-          };
-          const live=await check("");
-          if(live) {
-            const matches=await Promise.all(['services/','about/','contact/','styles.css','assets/home.css','site.js','estimate.js','assets/riverton-roof-coating-800.webp','assets/fonts/barlow-condensed-semibold.woff2'].map(check));
-            if(matches.includes(false))process.exitCode=1;
-          }
-          JS

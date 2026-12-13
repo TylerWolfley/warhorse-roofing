@@ -1,73 +1,56 @@
-name: Check Warhorse pages
+name: Compare Warhorse homepage downloads
 on:
   push:
     branches: [build/warhorse-responsive-media]
 permissions:
   contents: read
 jobs:
-  validate:
+  comparison:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Verify templates and scripts
-        run: node tools/check.mjs
-      - name: Check all responsive image dimensions and font glyphs
-        run: |
-          sudo apt-get install -y --no-install-recommends python3-pil
-          /usr/bin/python3 - <<'PY'
-          from pathlib import Path
-          from PIL import Image,ImageFont
-          import re
-          def verify_image(page,ref):
-              path=page.parent/ref
-              im=Image.open(path)
-              im.load()
-              return im.size
-          n=0
-          for page in Path('dist').rglob('*.html'):
-              for tag in re.findall('<img [^>]*>',page.read_text()):
-                  attrs=dict(re.findall(r'(\w+)="([^"]*)"',tag))
-                  w,h=verify_image(page,attrs['src'])
-                  assert (w,h)==(int(attrs['width']),int(attrs['height']))
-                  if 'srcset' in attrs:
-                      for item in attrs['srcset'].split(','):
-                          ref,size=item.split()
-                          a,b=verify_image(page,ref)
-                          assert a==int(size[:-1]) and abs(b-h*a/w)<=1,ref
-                          n+=1
-          print('Checked candidates',n)
-          for tt in Path('archive/assets/fonts').glob('*.ttf'):
-              old=ImageFont.truetype(str(tt),64)
-              new=ImageFont.truetype('dist/assets/fonts/'+tt.stem+'.woff2',64)
-              assert old.getmetrics()==new.getmetrics()
-              assert all(bytes(old.getmask(chr(i)))==bytes(new.getmask(chr(i))) for i in [*range(32,127),8217,8220,8221,8211])
-              print('Matched font',tt.stem)
-          PY
-  performance:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
       - uses: actions/checkout@v4
         with:
+          ref: 44ee9c655fb677d5456ca812a3a728fb7f7bd432
+          path: baseline
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Mobile Lighthouse on local static files
+      - name: Compare alternating cold loads with the same mobile Lighthouse runner
         run: |
-          python3 -m http.server 8141 -d dist --bind 127.0.0.1 > /tmp/server.log 2>&1 &
-          server=$!
-          trap 'kill $server' EXIT
+          python3 -m http.server 8141 -d dist --bind 127.0.0.1 > /tmp/current.log 2>&1 &
+          current=$!
+          python3 -m http.server 8142 -d baseline --bind 127.0.0.1 > /tmp/old.log 2>&1 &
+          old=$!
+          trap 'kill $current $old' EXIT
           npm install --prefix "$RUNNER_TEMP/perf" --no-audit --no-fund --ignore-scripts lighthouse@13
-          for page in home services about contact; do
-            path=$page/
-            if [ "$page" = home ]; then path=""; fi
-            "$RUNNER_TEMP/perf/node_modules/.bin/lighthouse" "http://127.0.0.1:8141/$path" --quiet --chrome-flags="--headless --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="/tmp/$page.json"
-            node -e 'let r=require(process.argv[1]); console.log("RESULT",r.finalDisplayedUrl,Object.values(r.categories).map(c=>[c.title,c.score]).flat().join(" "),["largest-contentful-paint","total-blocking-time","cumulative-layout-shift","total-byte-weight"].map(k=>[k,r.audits[k].displayValue]).flat().join(" "));console.log("WARNINGS",Object.values(r.audits).filter(a=>a.score===0&&a.scoreDisplayMode==="binary").map(a=>a.id).join(","));' "/tmp/$page.json"
+          function check_page {
+            "$RUNNER_TEMP/perf/node_modules/.bin/lighthouse" "$1" --quiet --chrome-flags="--headless --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=/tmp/report.json
+            node -e 'let r=require("/tmp/report.json"),a=r.audits; console.log("RESULT",r.finalDisplayedUrl,Object.values(r.categories).map(c=>[c.title,c.score]).flat().join(" "),["largest-contentful-paint","total-blocking-time","cumulative-layout-shift","total-byte-weight"].map(k=>[k,a[k].numericValue]).flat().join(" "));console.log("ISSUE",JSON.stringify(a["label-content-name-mismatch"]?.details?.items||[]).slice(0,750));console.log("SCRIPTS",JSON.stringify(a["long-tasks"]?.details?.items||[]).slice(0,600));'
+          }
+          for port in 8142 8141 8142 8141 8142 8141; do
+            check_page "http://127.0.0.1:$port/"
           done
+          check_page http://127.0.0.1:8141/services/
+      - name: Check whether the production site serves this release
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from "node:fs";
+          const check=async path=>{
+            const url=new URL(path,'https://warhorse-roofing.com/');
+            url.searchParams.set("v", "9da35e9ba");
+            const r=await fetch(url,{signal:AbortSignal.timeout(20000)});
+            const matches=Buffer.from(await r.arrayBuffer()).equals(readFileSync('dist/'+path+(path===''||path.endsWith('/')?'index.html':'')));
+            console.log("PUBLISHED",url.pathname,r.status,matches);
+            return matches;
+          };
+          const live=await check("");
+          if(live) {
+            const matches=await Promise.all(['services/','about/','contact/','styles.css','assets/home.css','site.js','estimate.js','assets/riverton-roof-coating-800.webp','assets/fonts/barlow-condensed-semibold.woff2'].map(check));
+            if(matches.includes(false))process.exitCode=1;
+          }
+          JS

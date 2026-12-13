@@ -1,23 +1,16 @@
 # Warhorse Roofing
 
-A static commercial roofing website for Warhorse Roofing in Fremont County, Wyoming. Edit the pages in `dist/`. GitHub Pages serves the same files from the root of `gh-pages` at [warhorse-roofing.com](https://warhorse-roofing.com/).
+The source for [warhorse-roofing.com](https://warhorse-roofing.com/) is in `dist/` on `main`. GitHub Pages serves the contents of that directory from the root of `gh-pages`. Keep the existing `CNAME` and `.nojekyll` files there.
 
-Run `python -m http.server 8000 --bind 127.0.0.1 --directory dist` from the repository root for a local preview.
+## Editing
 
-## Pages
+- The four active pages are Home, Services, About Us and Contact. Old links under `projects/` and `service-area/` redirect to the appropriate page or section.
+- Update the phone number and email once in `contact.json`. Run `node tools/sync.mjs` after any contact, JavaScript or CSS change. The script updates static links, visible numbers and stylesheet and script cache keys. No runtime configuration request is needed.
+- Keep the shared header and footer consistent on the four pages. Shared styles live in `styles.css`. Page styles are `assets/home.css`, `assets/services-guide.css`, `assets/about-crew.css` and `contact.css`.
+- Use responsive previews for large photos. Keep the original image as the full-size gallery link. Check for client and supplier names before adding new photos. The crew photo on the homepage closing section is from a school roof in Rexburg, Idaho.
+- The contact form prepares an email draft or copies the request. It does not deliver quotes directly. Email and phone links also work without JavaScript. Leave the optional `data-endpoint` on the form unset until Warhorse confirms a company-owned Formspree endpoint and the recipient, then test delivery.
+- The original fonts and unused gallery files are in `archive/` outside the deployed site. The original logo and gallery originals remain in `dist/assets/`.
 
-| Route | Content |
-| --- | --- |
-| `/` | Warhorse Roofing, restoration systems, and Riverton before-and-after photos |
-| `/services/` | Roof systems, an interactive photo sequence, roof inspections, and warranty questions |
-| `/projects/` | Full-size job photos and four anonymized project stories |
-| `/service-area/` | Statewide coverage, Wyoming roofing projects, and roof visits |
-| `/about/` | Company history and crew photography |
-| `/contact/` | On-domain quote details, email draft, and phone |
+## Checks and publishing
 
-## Editing and contact
-
-- Update the shared navigation and footer in every affected HTML page. Their links work without JavaScript. Keep all phone and email fallbacks in sync with `dist/site-config.js`.
-- **Open item — direct quote delivery.** The form currently prepares an addressed email draft. Visitors can also copy the request or call. Direct submission is intentionally pending. Before enabling it, connect a company-owned endpoint, confirm the chosen recipient, and verify end-to-end receipt with Warhorse. The reserved setting is `assessmentEndpoint` in `dist/site-config.js`.
-- Identify projects by building type and location. Check photos for readable customer and supplier names. The Jackson set shows the exposed deck on June 16, 2025 and finished roof on June 27. Riverton photos are from May 2025. The school crew photos were taken in October 2026. The clinic illustration represents the layers in that job’s specification.
-- Additional captioned project photos can be added to the homepage through `projects` in `dist/site-config.js`. Each entry has an image path, alt text, and optional caption.
+Use Node 20+ for `node tools/check.mjs`. Preview with `python -m http.server 8000 --bind 127.0.0.1 --directory dist`. Test keyboard navigation, Escape, full-size images, input validation and small screens. Publish only the reviewed contents of `dist/` to the Pages branch. Check the deployment result and verify the homepage, Services comparison and Contact page on the custom domain.

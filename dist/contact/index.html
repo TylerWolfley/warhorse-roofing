@@ -25,19 +25,19 @@
   <link rel="icon" href="../favicon.ico?v=horse-head" sizes="16x16 32x32 48x48 64x64">
   <link rel="icon" href="../assets/horse-head-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/horse-head-touch.png">
-  <link rel="preload" href="../assets/fonts/barlow-condensed-semibold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../styles.css?v=roofing-resources">
-  <link rel="stylesheet" href="../assets/editorial.css?v=roofing-pages">
-  <link rel="stylesheet" href="../contact.css?v=contact-options">
-  <script src="../site-config.js?v=contact-3678" defer></script>
-  <script src="../site.js" defer></script>
-  <script src="../estimate.js" defer></script>
+  <link rel="preload" href="../assets/fonts/barlow-condensed-semibold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css?v=334d5920">
+  <link rel="stylesheet" href="../contact.css?v=8f3bf06a">
+  <script src="../site.js?v=c667ddc4" defer></script>
+  <script src="../estimate.js?v=6aef07fb" defer></script>
+  <noscript><style>.quote-fields { display:none; }</style></noscript>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="../" aria-label="Warhorse Roofing home"><img width="873" height="505" src="../assets/war-horse-roofing-logo.png" alt="Warhorse Roofing"></a>
+      <a class="brand" href="../" aria-label="Warhorse Roofing home"><img width="873" height="505" src="../assets/war-horse-roofing-logo.png" srcset="../assets/war-horse-roofing-logo-140.webp 140w, ../assets/war-horse-roofing-logo-280.webp 280w, ../assets/war-horse-roofing-logo-420.webp 420w" sizes="(max-width: 410px) 22vw, (max-width: 840px) 102px, 124px" alt="Warhorse Roofing"></a>
       <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
         <a href="../">Home</a>
         <a href="../services/">Services</a>
@@ -45,7 +45,7 @@
         <a href="../contact/" aria-current="page">Contact</a>
       </nav>
       <div class="header-actions">
-        <a class="call-link" href="tel:+13074383678" data-phone>Call</a>
+        <a class="call-link" href="tel:+13074383678">Call</a>
         <a class="btn quote-link" href="../contact/">Request a quote</a>
         <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="menu-lines" aria-hidden="true"></span><span class="menu-label sr-only">Menu</span></button>
       </div>
@@ -64,7 +64,8 @@
           <a id="company-email" href="mailto:wade.lebeau@warhorse-roofing.com">Email us</a>
           <div class="contact-area" id="service-area"><h2>Service area</h2><p>We serve commercial properties in Wyoming, Idaho, Montana, Utah, New Mexico, and Louisiana. For rural sites, start with the nearest town. If the last turn is “just past the cattle guard,” that helps too.</p></div>
         </aside>
-        <form id="estimate-request" class="quote-fields" method="post" action="mailto:wade.lebeau@warhorse-roofing.com?subject=Commercial%20roofing%20quote" enctype="text/plain" accept-charset="UTF-8" aria-labelledby="details-title">
+        <noscript><p>Call or email us with the building location and a description of the problem. You can attach photos to your email.</p></noscript>
+        <form id="estimate-request" class="quote-fields" method="post" aria-labelledby="details-title">
           <div class="quote-field">
             <label for="estimate-location">Building location (town and state)</label>
             <input id="estimate-location" name="location" autocomplete="off" maxlength="180" required>
@@ -81,13 +82,14 @@
             </div>
             <div class="quote-field">
               <label for="estimate-contact">Phone or email</label>
-              <input id="estimate-contact" name="contact" maxlength="160" required>
+              <input id="estimate-contact" name="contact" maxlength="160" autocapitalize="none" spellcheck="false" aria-describedby="contact-error" required>
+              <small id="contact-error" hidden></small>
             </div>
           </div>
           <div class="quote-send">
             <p id="quote-help">Your email app will open with these details. You can attach photos before sending.</p>
             <div class="quote-actions">
-              <button class="btn" type="submit" id="quote-submit" aria-describedby="quote-help">Open email draft</button>
+              <button class="btn" type="submit" id="quote-submit" disabled aria-describedby="quote-help">Open email draft</button>
               <button class="quote-copy" type="button" id="copy-request" hidden>Copy request</button>
             </div>
           </div>

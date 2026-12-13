@@ -3,20 +3,36 @@
   const emailLink = document.getElementById("company-email");
   if (!form || !emailLink) return;
 
-  const recipient = window.warhorse?.email || emailLink.href.slice("mailto:".length);
-  emailLink.href = "mailto:" + recipient;
+  const recipient = emailLink.href.slice("mailto:".length);
   const status = document.getElementById("estimate-status");
   const copyArea = document.getElementById("copy-fallback");
   const emailFallback = document.getElementById("quote-email-fallback");
   const submitButton = document.getElementById("quote-submit");
   const copyButton = document.getElementById("copy-request");
-  const endpoint = window.warhorse?.assessmentEndpoint || "";
+  const endpoint = form.dataset.endpoint || "";
   const direct = /^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint);
+
+  const contactField = form.elements.namedItem("contact");
+  const contactError = document.getElementById("contact-error");
+
+  function checkContact() {
+    const value = contactField.value.trim();
+    const isEmail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(value);
+    const phone = value.replace(/\s*(?:ext\.?|x)\s*\d{1,6}$/i, "");
+    const isPhone = /^\+?[\d().\s-]+$/.test(phone) && /^\d{7,15}$/.test(phone.replace(/\D/g, ""));
+    const error = !value ? "Please enter a phone number or email address."
+      : isEmail || isPhone ? "" : "Enter a phone number or an email like name@example.com.";
+    contactField.setCustomValidity(error);
+    contactField.setAttribute("aria-invalid", String(Boolean(error)));
+    contactError.textContent = error;
+    contactError.hidden = !error;
+  }
 
   function requestDetails() {
     for (const field of form.querySelectorAll("[required]")) {
       field.setCustomValidity(field.value.trim() ? "" : "Please complete this field.");
     }
+    checkContact();
     if (!form.reportValidity()) return null;
     const data = new FormData(form);
     for (const field of ["name", "contact", "location", "message"]) {
@@ -45,6 +61,10 @@
 
   form.addEventListener("input", event => {
     event.target.setCustomValidity?.("");
+    if (event.target === contactField) {
+      contactField.removeAttribute("aria-invalid");
+      contactError.hidden = true;
+    }
     clearFeedback();
   });
 
@@ -116,5 +136,6 @@
     document.getElementById("quote-help").textContent = "We’ll use your contact details to follow up about the building.";
     submitButton.textContent = "Request a quote";
   }
+  submitButton.disabled = false;
   copyButton.hidden = false;
 })();

@@ -1,84 +1,95 @@
 (() => {
-  const form = document.getElementById("estimate-request");
-  const emailLink = document.getElementById("company-email");
-  if (!form || !emailLink) return;
+  const byId = id => document.getElementById(id);
+  const form = byId("estimate-request");
+  if (!form || !window.fetch || !window.AbortController) return;
 
-  const recipient = emailLink.href.slice("mailto:".length);
-  const status = document.getElementById("estimate-status");
-  const copyArea = document.getElementById("copy-fallback");
-  const emailFallback = document.getElementById("quote-email-fallback");
-  const submitButton = document.getElementById("quote-submit");
-  const copyButton = document.getElementById("copy-request");
-  const endpoint = form.action;
-  if (!window.fetch || !window.AbortController) return;
-
-  const contactField = form.elements.namedItem("contact");
-  const contactError = document.getElementById("contact-error");
-
-  function checkContact() {
-    const value = contactField.value.trim();
-    const isEmail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(value);
-    const phone = value.replace(/\s*(?:ext\.?|x)\s*\d{1,6}$/i, "");
-    const isPhone = /^\+?[\d().\s-]+$/.test(phone) && /^\d{7,15}$/.test(phone.replace(/\D/g, ""));
-    const error = !value ? "Please enter a phone number or email address."
-      : isEmail || isPhone ? "" : "Enter a phone number or an email like name@example.com.";
-    contactField.setCustomValidity(error);
-    contactField.setAttribute("aria-invalid", String(Boolean(error)));
-    contactError.textContent = error;
-    contactError.hidden = !error;
-  }
-
-  function requestDetails() {
-    for (const field of form.querySelectorAll("[required]")) {
-      field.setCustomValidity(field.value.trim() ? "" : "Please complete this field.");
-    }
-    checkContact();
-    if (!form.reportValidity()) return null;
-    const data = new FormData(form);
-    for (const field of ["name", "contact", "location", "message"]) {
-      data.set(field, data.get(field).trim());
-    }
-    const subject = "Commercial roofing quote: " + data.get("location");
-    const message = [
-      "Hello Warhorse Roofing,",
-      "",
-      "I'd like a roof quote for " + data.get("location") + ".",
-      data.get("message"),
-      "",
-      data.get("name"),
-      "Phone or email: " + data.get("contact")
-    ].join("\r\n");
-    const email = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject)
-      + "&body=" + encodeURIComponent(message);
-    return { data, message, subject, email };
-  }
+  const field = name => form.elements.namedItem(name);
+  const phone = field("phone");
+  const email = field("email");
+  const submit = byId("quote-submit");
+  const submitText = submit.querySelector("span");
+  const status = byId("estimate-status");
+  const alternatives = byId("quote-alternatives");
+  const copyArea = byId("copy-fallback");
+  const confirmation = byId("quote-confirmation");
+  const mailto = byId("company-email").href;
 
   function clearFeedback() {
     status.textContent = "";
-    copyButton.hidden = true;
-    copyArea.hidden = true;
+    alternatives.hidden = true;
+    byId("quote-email-fallback").href = mailto;
     copyArea.value = "";
-    emailFallback.hidden = true;
-    emailFallback.href = emailLink.href;
+    copyArea.hidden = true;
+  }
+
+  function showError(input, message) {
+    const error = byId(input.name + "-error");
+    if (!error) return;
+    input.setAttribute("aria-invalid", String(!!message));
+    error.textContent = message;
+    error.hidden = !message;
+  }
+
+  function validDetails() {
+    const number = phone.value.trim().replace(/\s*(?:ext\.?|x)\s*\d{1,6}$/i, "");
+    const validPhone = /^\+?[\d().\s-]+$/.test(number) && /^\d{7,15}$/.test(number.replace(/\D/g, ""));
+    const validEmail = !email.validity.typeMismatch && /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email.value.trim());
+    const errors = {
+      location: field("location").value.trim() ? "" : "Enter the nearest town and state.",
+      message: field("message").value.trim() ? "" : "Tell us what you’d like us to look at.",
+      name: field("name").value.trim() ? "" : "Enter your name.",
+      phone: phone.value.trim() && !validPhone ? "Check the phone number or leave it blank and use email." : "",
+      email: email.value.trim() && !validEmail ? "Check the email address or leave it blank and use a phone number." : ""
+    };
+    if (!phone.value.trim() && !email.value.trim()) errors.phone = "Add a phone number or email so we can reach you.";
+    let first;
+    for (const [name, message] of Object.entries(errors)) {
+      showError(field(name), message);
+      if (message && !first) first = field(name);
+    }
+    if (first) first.focus();
+    return !first;
   }
 
   form.addEventListener("input", event => {
-    event.target.setCustomValidity?.("");
-    if (event.target === contactField) {
-      contactField.removeAttribute("aria-invalid");
-      contactError.hidden = true;
-    }
+    const input = event.target;
+    if (!input.name) return;
+    showError(input, "");
+    if (input === email && !phone.value.trim()) showError(phone, "");
     clearFeedback();
   });
 
-  copyButton.addEventListener("click", async () => {
-    const request = requestDetails();
-    if (!request) return;
-    const text = "To: " + recipient + "\nSubject: " + request.subject + "\n\n" + request.message;
+  function requestData() {
+    const data = new FormData(form);
+    for (const key of ["location", "message", "name", "phone", "email"]) {
+      const value = field(key).value.trim();
+      if (value) data.set(key, value);
+      else data.delete(key);
+    }
+    return data;
+  }
+
+  function draft() {
+    const subject = "Commercial roofing quote for " + field("location").value.trim();
+    const body = [
+      "Hello Warhorse Roofing,", "", subject,
+      "Roof type: " + field("roof_type").value,
+      field("message").value.trim(), "", field("name").value.trim(),
+      phone.value.trim(), email.value.trim()
+    ].join("\r\n").trim();
+    return {subject, body};
+  }
+
+  function emailURL(subject, body) {
+    return mailto + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  }
+
+  byId("copy-request").addEventListener("click", async () => {
+    const {subject, body} = draft();
+    const text = "To: " + mailto.slice(7) + "\nSubject: " + subject + "\n\n" + body;
     try {
       await navigator.clipboard.writeText(text);
       status.textContent = "Request copied. Paste it into your email.";
-      copyArea.hidden = true;
     } catch {
       copyArea.value = text;
       copyArea.hidden = false;
@@ -88,49 +99,80 @@
     }
   });
 
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (submitButton.disabled) return;
-    const request = requestDetails();
-    if (!request) return;
-    clearFeedback();
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending…";
-    form.setAttribute("aria-busy", "true");
-    const requestFields = form.querySelectorAll("[required]");
-    for (const field of requestFields) field.readOnly = true;
+  async function send(data) {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 18000);
     try {
-      const data = request.data;
-      const contact = data.get("contact");
-      if (contact.includes("@")) data.set("email", contact);
-      const response = await fetch(endpoint, {
-        method: "POST",
-        body: data,
-        headers: { Accept: "application/json" },
-        signal: controller.signal,
-        redirect: "error"
+      const response = await fetch(form.action, {
+        method: "POST", body: data, headers: { Accept: "application/json" },
+        redirect: "error", signal: controller.signal
       });
-      if (!response.ok) throw new Error("Request was not accepted");
-      const result = await response.json();
-      if (result.ok === false || result.error || result.errors?.length) {
-        throw new Error("Request was not accepted");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result || result.ok === false || result.error || result.errors?.length) {
+        throw new Error("Unconfirmed submission");
       }
-      form.reset();
-      status.textContent = "Thanks. Your quote request was sent. We’ll call or email you about your roof.";
-    } catch {
-      emailFallback.href = request.email;
-      emailFallback.hidden = false;
-      copyButton.hidden = false;
-      status.textContent = "We couldn’t confirm delivery. Your details are still here. Try again, email us or call us.";
     } finally {
       window.clearTimeout(timeout);
-      for (const field of requestFields) field.readOnly = false;
-      form.removeAttribute("aria-busy");
-      submitButton.disabled = false;
-      submitButton.textContent = "Send quote request";
-      status.focus();
     }
+  }
+
+  function showConfirmation() {
+    const followUp = phone.value.trim() ? (email.value.trim() ? "call or email you" : "call you") : "email you";
+    byId("sent-next").textContent = "Thanks for contacting Warhorse Roofing. We’ll " + followUp +
+      " to discuss your roof and arrange a visit if needed.";
+    const town = field("location").value.trim();
+    const name = field("name").value.trim();
+    byId("photo-email").href = emailURL("Roof photos for " + town + " - " + name,
+      "Hello Warhorse Roofing,\r\n\r\nHere are the photos for my quote request near " + town + ".\r\n\r\n" + name);
+    form.reset();
+    form.hidden = true;
+    confirmation.hidden = false;
+    byId("sent-title").focus({ preventScroll: true });
+    byId("quote-panel").scrollIntoView({ block: "start" });
+  }
+
+  byId("another-request").addEventListener("click", () => {
+    confirmation.hidden = true;
+    byId("photo-email").href = mailto;
+    form.hidden = false;
+    field("location").focus({ preventScroll: true });
+    byId("quote-panel").scrollIntoView({ block: "start" });
   });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submit.disabled || form.hidden) return;
+    clearFeedback();
+    if (!validDetails()) return;
+    const data = requestData();
+    const controls = Array.from(form.elements).filter(el => !el.disabled && el.tagName !== "FIELDSET");
+    for (const control of controls) control.disabled = true;
+    form.setAttribute("aria-busy", "true");
+    submitText.textContent = "Sending request…";
+    try {
+      await send(data);
+    } catch {
+      const {subject, body} = draft();
+      byId("quote-email-fallback").href = emailURL(subject, body);
+      alternatives.hidden = false;
+      status.textContent = "We couldn’t confirm delivery. Try again, email us or call us.";
+      status.focus();
+      return;
+    } finally {
+      for (const control of controls) control.disabled = false;
+      form.removeAttribute("aria-busy");
+      submitText.textContent = "Send quote request";
+    }
+    showConfirmation();
+  });
+
+  // Keep a single required contact input for native submissions without JavaScript.
+  const basic = field("contact");
+  if (basic.value) (basic.value.includes("@") ? email : phone).value = basic.value;
+  basic.disabled = true;
+  byId("contact-basic").hidden = true;
+  byId("contact-options").disabled = false;
+  byId("contact-options").hidden = false;
+  byId("photo-help").hidden = false;
+  form.noValidate = true;
 })();

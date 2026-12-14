@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Request a roofing quote from Warhorse Roofing. Call or email our crew with your town, state, and what needs attention.">
+  <meta name="description" content="Request a commercial roofing quote online, by phone or by email. Tell Warhorse Roofing where your building is and what needs attention.">
   <title>Contact Us | Warhorse Roofing</title>
   <link rel="canonical" href="https://warhorse-roofing.com/contact/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Warhorse Roofing">
   <meta property="og:title" content="Request a Roofing Quote">
-  <meta property="og:description" content="Call or email Warhorse Roofing for a commercial roof repair or restoration quote.">
+  <meta property="og:description" content="Request a commercial roof repair or restoration quote online, by phone or by email.">
   <meta property="og:url" content="https://warhorse-roofing.com/contact/">
   <meta property="og:image" content="https://warhorse-roofing.com/assets/warhorse-link-d2976d08.png">
   <meta property="og:image:type" content="image/png">
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Warhorse Roofing LLC horse logo">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Request a Roofing Quote">
-  <meta name="twitter:description" content="Call or email Warhorse Roofing for a commercial roof repair or restoration quote.">
+  <meta name="twitter:description" content="Request a commercial roof repair or restoration quote online, by phone or by email.">
   <meta name="twitter:image" content="https://warhorse-roofing.com/assets/warhorse-link-d2976d08.png">
   <meta name="twitter:image:alt" content="Warhorse Roofing LLC horse logo">
   <link rel="icon" href="../favicon.ico?v=horse-head" sizes="16x16 32x32 48x48 64x64">
@@ -31,8 +31,7 @@
   <link rel="stylesheet" href="../styles.css?v=fd2b0c8a">
   <link rel="stylesheet" href="../contact.css?v=10217762">
   <script src="../site.js?v=c667ddc4" defer></script>
-  <script src="../estimate.js?v=6aef07fb" defer></script>
-  <noscript><style>.quote-fields, .header-actions .quote-link, .footer-reach .footer-quote { display:none; }</style></noscript>
+  <script src="../estimate.js?v=fd7643b4" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -59,14 +58,14 @@
           <header class="quote-heading">
             <p class="byline">Contact Warhorse Roofing</p>
             <h1 id="details-title">Request a quote</h1>
-            <p>Call or email us with the nearest town and what you’ve noticed. Even a photo of the water stain inside can help us trace a leak.</p>
+            <p>Tell us where your building is and what you’ve noticed. If you have photos of the roof or a water stain inside, you can email them to us.</p>
           </header>
           <a class="quote-number" href="tel:+13074383678">(307) 438-3678</a>
           <a id="company-email" href="mailto:wade.lebeau@warhorse-roofing.com">wade.lebeau@warhorse-roofing.com</a>
           <div class="contact-area" id="service-area"><h2>Service area</h2><p>We serve all of Wyoming and work in Idaho, Montana, Utah, New Mexico and Louisiana. If your building is in another state, call us to check availability.</p></div>
         </div>
-        <noscript><p id="quote-by-email">Include the nearest town, state and a short description of the roof in your email.</p></noscript>
-        <form id="estimate-request" class="quote-fields" method="post" aria-labelledby="request-title">
+        <form id="estimate-request" class="quote-fields" action="https://formspree.io/f/mzeryjkl" method="post" aria-labelledby="request-title">
+          <input type="hidden" name="subject" value="Warhorse Roofing quote request">
           <h2 id="request-title">Building details</h2>
           <div class="quote-field">
             <label for="estimate-location">Nearest town and state</label>
@@ -89,14 +88,14 @@
             </div>
           </div>
           <div class="quote-send">
-            <p id="quote-help">This opens your email app. You can attach photos there before you send the request.</p>
+            <p id="quote-help">We’ll call or email you about your roof.</p>
             <div class="quote-actions">
-              <button class="btn" type="submit" id="quote-submit" disabled aria-describedby="quote-help">Open email draft</button>
+              <button class="btn" type="submit" id="quote-submit" aria-describedby="quote-help">Send quote request</button>
               <button class="quote-copy" type="button" id="copy-request" hidden>Copy request</button>
             </div>
           </div>
-          <p id="estimate-status" role="status" aria-atomic="true"></p>
-          <a id="quote-email-fallback" href="mailto:wade.lebeau@warhorse-roofing.com" hidden>Open this draft in email</a>
+          <p id="estimate-status" role="status" aria-atomic="true" tabindex="-1"></p>
+          <a id="quote-email-fallback" href="mailto:wade.lebeau@warhorse-roofing.com" hidden>Email this request instead</a>
           <textarea readonly id="copy-fallback" rows="5" aria-label="Request to copy" hidden></textarea>
         </form>
       </div>

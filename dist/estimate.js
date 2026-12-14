@@ -9,8 +9,8 @@
   const emailFallback = document.getElementById("quote-email-fallback");
   const submitButton = document.getElementById("quote-submit");
   const copyButton = document.getElementById("copy-request");
-  const endpoint = form.dataset.endpoint || "";
-  const direct = /^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint);
+  const endpoint = form.action;
+  if (!window.fetch || !window.AbortController) return;
 
   const contactField = form.elements.namedItem("contact");
   const contactError = document.getElementById("contact-error");
@@ -55,8 +55,11 @@
 
   function clearFeedback() {
     status.textContent = "";
+    copyButton.hidden = true;
     copyArea.hidden = true;
+    copyArea.value = "";
     emailFallback.hidden = true;
+    emailFallback.href = emailLink.href;
   }
 
   form.addEventListener("input", event => {
@@ -91,17 +94,9 @@
     const request = requestDetails();
     if (!request) return;
     clearFeedback();
-    if (!direct) {
-      emailFallback.href = request.email;
-      emailFallback.hidden = false;
-      status.textContent = "Send the draft from your email app. You can also copy your request.";
-      window.location.href = request.email;
-      return;
-    }
-
     submitButton.disabled = true;
+    submitButton.textContent = "Sending…";
     form.setAttribute("aria-busy", "true");
-    status.textContent = "Sending your request…";
     const requestFields = form.querySelectorAll("[required]");
     for (const field of requestFields) field.readOnly = true;
     const controller = new AbortController();
@@ -109,7 +104,7 @@
     try {
       const data = request.data;
       const contact = data.get("contact");
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) data.set("email", contact);
+      if (contact.includes("@")) data.set("email", contact);
       const response = await fetch(endpoint, {
         method: "POST",
         body: data,
@@ -118,24 +113,24 @@
         redirect: "error"
       });
       if (!response.ok) throw new Error("Request was not accepted");
+      const result = await response.json();
+      if (result.ok === false || result.error || result.errors?.length) {
+        throw new Error("Request was not accepted");
+      }
       form.reset();
-      status.textContent = "We received your quote request. We’ll use the contact details you provided to follow up.";
+      status.textContent = "Thanks. Your quote request was sent. We’ll call or email you about your roof.";
     } catch {
       emailFallback.href = request.email;
       emailFallback.hidden = false;
-      status.textContent = "We couldn’t confirm delivery. Email your request or call us.";
+      copyButton.hidden = false;
+      status.textContent = "We couldn’t confirm delivery. Your details are still here. Try again, email us or call us.";
     } finally {
       window.clearTimeout(timeout);
       for (const field of requestFields) field.readOnly = false;
       form.removeAttribute("aria-busy");
       submitButton.disabled = false;
+      submitButton.textContent = "Send quote request";
+      status.focus();
     }
   });
-
-  if (direct) {
-    document.getElementById("quote-help").textContent = "We’ll use your contact details to follow up about the building.";
-    submitButton.textContent = "Request a quote";
-  }
-  submitButton.disabled = false;
-  copyButton.hidden = false;
 })();

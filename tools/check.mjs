@@ -34,7 +34,14 @@ for (const path of files) {
   for (const [,value] of source.matchAll(/(?:aria-labelledby|aria-describedby|aria-controls|for)="([^"]+)"/g)) {
     for (const id of value.split(" ")) assert(ids.includes(id), path + " missing " + id);
   }
-  for (const [,url] of source.matchAll(/(?:href|src|action|content="0; url)="?([^"]+)"/g)) checkLink(path,url);
+  for (const [,url] of source.matchAll(/(?:href|src|content="0; url)="?([^"]+)"/g)) checkLink(path,url);
+  const actions = Array.from(source.matchAll(/\saction="([^"]+)"/g), m => m[1]);
+  if (path === "contact/index.html") {
+    assert.deepEqual(actions, ["https://formspree.io/f/mzeryjkl"], "Unexpected quote destination");
+    assert.match(source, /<form [^>]*id="estimate-request"[^>]*action="[^"]+"[^>]*method="post"/i);
+  } else {
+    for (const url of actions) checkLink(path, url);
+  }
   for (const [,set] of source.matchAll(/srcset="([^"]+)"/g)) {
     for (const item of set.split(",")) checkLink(path,item.trim().split(/\s/)[0]);
   }

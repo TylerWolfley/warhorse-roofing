@@ -25,8 +25,9 @@
     const thumbnail = link.querySelector("img");
     image.src = link.href;
     image.alt = thumbnail.alt;
-    const words = link.closest("figure")?.querySelector("figcaption")?.innerText.trim().replace(/\s+/g, " ") || thumbnail.alt;
-    caption.textContent = collection.length > 1 ? (position + 1) + " of " + collection.length + " · " + words : words;
+    const label = link.closest("figure")?.querySelector("figcaption")?.innerText.trim().replace(/\s+/g, " ");
+    const words = link.closest(".photo-spread") ? label + ". " + thumbnail.alt : label || thumbnail.alt;
+    caption.textContent = collection.length > 1 ? (position + 1) + " of " + collection.length + " \u00b7 " + words : words;
     original.href = link.href;
   }
   for (const link of links) {
@@ -36,7 +37,7 @@
       event.preventDefault();
       opener = link;
       const region = link.closest("[data-photo-set]");
-      collection = region ? links.filter(other => other.closest("[data-photo-set]") === region) : links;
+      collection = region ? links.filter(other => other.closest("[data-photo-set]") === region) : [link];
       title.textContent = region?.dataset.photoSet || document.querySelector("h1")?.textContent.trim() || "Project photographs";
       navigation.hidden = collection.length < 2;
       showPhoto(collection.indexOf(link));

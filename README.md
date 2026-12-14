@@ -6,8 +6,8 @@ The source for [warhorse-roofing.com](https://warhorse-roofing.com/) is in `dist
 
 - The four active pages are Home, Services, About Us and Contact. Old links under `projects/` and `service-area/` redirect to the appropriate page or section.
 - Update the phone number and email once in `contact.json`. Run `node tools/sync.mjs` after any contact, JavaScript or CSS change. The script updates static links, visible numbers and stylesheet and script cache keys. No runtime configuration request is needed.
-- Keep the shared header and footer consistent on the four pages. Shared styles live in `styles.css`. Page styles are `assets/home.css`, `assets/services-guide.css`, `assets/about-crew.css` and `contact.css`.
-- Use responsive previews for large photos. Keep the original image as the full-size gallery link. Check for client and supplier names before adding new photos. The crew photo on the homepage closing section is from a school roof in Rexburg, Idaho.
+- Keep the shared header and footer consistent on the four pages. Check that the main page stays white inside a dark viewer, especially below the homepage hero. Keep the company’s Fremont County location on About Us and the service area on Home and Contact. Shared styles live in `styles.css`. Page styles are `assets/home.css`, `assets/services-guide.css`, `assets/about-crew.css` and `contact.css`.
+- Use responsive previews for large photos. Keep the original image as the full-size gallery link. Check for client and supplier names before adding new photos. The homepage closing photo is from Jackson, Wyoming. The school roof in Rexburg, Idaho appears on About Us.
 - The contact form prepares an email draft or copies the request. It does not deliver quotes directly. Email and phone links also work without JavaScript. Leave the optional `data-endpoint` on the form unset until Warhorse confirms a company-owned Formspree endpoint and the recipient, then test delivery.
 - The original fonts and unused gallery files are in `archive/` outside the deployed site. The original logo and gallery originals remain in `dist/assets/`.
 

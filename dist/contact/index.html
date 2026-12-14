@@ -29,9 +29,9 @@
   <link rel="preload" href="../assets/fonts/barlow-semicondensed-extrabold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css?v=fd2b0c8a">
-  <link rel="stylesheet" href="../contact.css?v=10217762">
+  <link rel="stylesheet" href="../contact.css?v=2ae389c9">
   <script src="../site.js?v=c667ddc4" defer></script>
-  <script src="../estimate.js?v=fd7643b4" defer></script>
+  <script src="../estimate.js?v=3db287c7" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -46,7 +46,7 @@
       </nav>
       <div class="header-actions">
         <a class="call-link" aria-label="Call Warhorse Roofing" href="tel:+13074383678">Call</a>
-        <a class="btn quote-link" href="#estimate-request">Request a quote</a>
+        <a class="btn quote-link" href="#quote-panel">Request a quote</a>
         <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="menu-lines" aria-hidden="true"></span><span class="menu-label sr-only">Menu</span></button>
       </div>
     </div>
@@ -58,46 +58,92 @@
           <header class="quote-heading">
             <p class="byline">Contact Warhorse Roofing</p>
             <h1 id="details-title">Request a quote</h1>
-            <p>Tell us where your building is and what you’ve noticed. If you have photos of the roof or a water stain inside, you can email them to us.</p>
+            <p>Tell us about your roof. We’ll call or email you to discuss the work and arrange a visit if needed.</p>
           </header>
           <a class="quote-number" href="tel:+13074383678">(307) 438-3678</a>
           <a id="company-email" href="mailto:wade.lebeau@warhorse-roofing.com">wade.lebeau@warhorse-roofing.com</a>
           <div class="contact-area" id="service-area"><h2>Service area</h2><p>We serve all of Wyoming and work in Idaho, Montana, Utah, New Mexico and Louisiana. If your building is in another state, call us to check availability.</p></div>
         </div>
-        <form id="estimate-request" class="quote-fields" action="https://formspree.io/f/mzeryjkl" method="post" aria-labelledby="request-title">
-          <input type="hidden" name="subject" value="Warhorse Roofing quote request">
-          <h2 id="request-title">Building details</h2>
-          <div class="quote-field">
-            <label for="estimate-location">Nearest town and state</label>
-            <input id="estimate-location" name="location" autocomplete="off" maxlength="180" required>
-          </div>
-          <div class="quote-field">
-            <label for="estimate-concern">What needs attention?</label>
-            <textarea id="estimate-concern" name="message" rows="3" maxlength="900" aria-describedby="concern-hint" required></textarea>
-            <small id="concern-hint">If there’s a leak, where did you first see water inside?</small>
-          </div>
-          <div class="quote-field-pair">
+        <div id="quote-panel">
+          <form id="estimate-request" class="quote-fields" action="https://formspree.io/f/mzeryjkl" method="post" aria-labelledby="details-title">
+            <input type="hidden" name="subject" value="Warhorse Roofing quote request">
+            <h2>Your roof</h2>
+            <div class="quote-pair roof-pair">
+              <div class="quote-field">
+                <label for="estimate-location">Nearest town and state</label>
+                <input id="estimate-location" name="location" autocomplete="off" maxlength="180" required aria-describedby="location-error">
+                <small class="field-error" id="location-error" hidden></small>
+              </div>
+              <div class="quote-field">
+                <label for="estimate-roof">Roof type</label>
+                <select id="estimate-roof" name="roof_type">
+                  <option>Not sure</option>
+                  <option>Metal</option>
+                  <option>Flat or low-slope</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="quote-field">
+              <label for="estimate-concern">What needs attention?</label>
+              <textarea id="estimate-concern" name="message" rows="2" maxlength="900" placeholder="Describe the problem or the work you have in mind." required aria-describedby="message-error"></textarea>
+              <small class="field-error" id="message-error" hidden></small>
+            </div>
+            <h2 class="contact-title">Your details</h2>
             <div class="quote-field">
               <label for="estimate-name">Your name</label>
-              <input id="estimate-name" name="name" autocomplete="name" maxlength="100" required>
+              <input id="estimate-name" name="name" autocomplete="name" maxlength="100" required aria-describedby="name-error">
+              <small class="field-error" id="name-error" hidden></small>
             </div>
-            <div class="quote-field">
+            <div class="quote-field" id="contact-basic">
               <label for="estimate-contact">Phone or email</label>
-              <input id="estimate-contact" name="contact" maxlength="160" autocapitalize="none" spellcheck="false" aria-describedby="contact-error" required>
-              <small id="contact-error" hidden></small>
+              <input id="estimate-contact" name="contact" maxlength="160" required>
             </div>
-          </div>
-          <div class="quote-send">
-            <p id="quote-help">We’ll call or email you about your roof.</p>
-            <div class="quote-actions">
-              <button class="btn" type="submit" id="quote-submit" aria-describedby="quote-help">Send quote request</button>
-              <button class="quote-copy" type="button" id="copy-request" hidden>Copy request</button>
+            <fieldset id="contact-options" disabled hidden>
+              <legend>Enter a phone number, an email address or both.</legend>
+              <div class="quote-pair">
+                <div class="quote-field">
+                  <label for="estimate-phone">Phone</label>
+                  <input id="estimate-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" aria-describedby="phone-error">
+                  <small class="field-error" id="phone-error" hidden></small>
+                </div>
+                <div class="quote-field">
+                  <label for="estimate-email">Email</label>
+                  <input id="estimate-email" name="email" type="email" autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" aria-describedby="email-error">
+                  <small class="field-error" id="email-error" hidden></small>
+                </div>
+              </div>
+            </fieldset>
+            <p class="photo-hint" id="photo-help" hidden>
+              <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5h4L9 4h6l2 2.5h4a1.5 1.5 0 0 1 1.5 1.5v10a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2V8A1.5 1.5 0 0 1 3 6.5Z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span><strong>Have photos?</strong> Email them after you send your request.</span>
+            </p>
+            <button class="btn" type="submit" id="quote-submit">
+              <span>Send quote request</span>
+              <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+            </button>
+            <p id="estimate-status" role="status" aria-atomic="true" tabindex="-1"></p>
+            <div id="quote-alternatives" hidden>
+              <a id="quote-email-fallback" href="mailto:wade.lebeau@warhorse-roofing.com">Email this request instead</a>
+              <button class="quote-link-button" type="button" id="copy-request">Copy request</button>
+              <textarea readonly id="copy-fallback" rows="5" aria-label="Request to copy" hidden></textarea>
             </div>
-          </div>
-          <p id="estimate-status" role="status" aria-atomic="true" tabindex="-1"></p>
-          <a id="quote-email-fallback" href="mailto:wade.lebeau@warhorse-roofing.com" hidden>Email this request instead</a>
-          <textarea readonly id="copy-fallback" rows="5" aria-label="Request to copy" hidden></textarea>
-        </form>
+          </form>
+          <section id="quote-confirmation" aria-labelledby="sent-title" hidden>
+            <svg class="sent-icon" aria-hidden="true" width="60" height="60" viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="30" fill="currentColor"/><path d="m17 30 9 9 17-18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2 id="sent-title" tabindex="-1">Quote request sent</h2>
+            <p id="sent-next"></p>
+            <div id="send-photos">
+              <h3>Have photos?</h3>
+              <p>Photos of the roof or a water stain inside can help us see what’s going on. Attach them in your email app before sending.</p>
+              <a class="btn" id="photo-email" href="mailto:wade.lebeau@warhorse-roofing.com">
+                <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5h4L9 4h6l2 2.5h4a1.5 1.5 0 0 1 1.5 1.5v10a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2V8A1.5 1.5 0 0 1 3 6.5Z"/><circle cx="12" cy="13" r="4"/></svg>
+                Email roof photos
+              </a>
+            </div>
+            <button type="button" class="quote-link-button" id="another-request">Request a quote for another building</button>
+          </section>
+        </div>
       </div>
       <section id="site-visit" class="quote-visit">
         <h2>Before a roof visit</h2>
@@ -131,7 +177,7 @@
         </div>
       </nav>
       <div class="footer-reach">
-        <a class="footer-quote" href="#estimate-request">Request a quote</a>
+        <a class="footer-quote" href="#quote-panel">Request a quote</a>
         <a class="footer-phone" href="tel:+13074383678">(307) 438-3678</a>
         <a href="mailto:wade.lebeau@warhorse-roofing.com">Email us</a>
       </div>

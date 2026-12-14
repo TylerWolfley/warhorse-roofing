@@ -39,6 +39,15 @@ for (const path of files) {
   if (path === "contact/index.html") {
     assert.deepEqual(actions, ["https://formspree.io/f/mzeryjkl"], "Unexpected quote destination");
     assert.match(source, /<form [^>]*id="estimate-request"[^>]*action="[^"]+"[^>]*method="post"/i);
+    for (const key of ["name", "location", "roof_type", "message", "phone", "email"]) {
+      assert(source.includes('name="' + key + '"'), "Missing quote field " + key);
+    }
+    assert(source.includes("<option>Not sure</option>"));
+    assert(!source.includes('type="file"'), "Use email for photos");
+    assert(source.includes('id="photo-email" href="mailto:'), "Missing photo email link");
+    for (const [,id] of read("estimate.js").matchAll(/byId\("([^"]+)"\)/g)) {
+      assert(ids.includes(id), "Missing quote control " + id);
+    }
   } else {
     for (const url of actions) checkLink(path, url);
   }
